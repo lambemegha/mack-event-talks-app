@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f7f7f7;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #007bff;
+        }
+        .search-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        #search {
+            width: 50%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .schedule {
+            margin-top: 20px;
+        }
+        .schedule-item {
+            display: flex;
+            margin-bottom: 10px;
+            padding: 15px;
+            background-color: #fff;
+            border-left: 5px solid #007bff;
+            border-radius: 5px;
+        }
+        .schedule-item.break {
+            border-left-color: #6c757d;
+        }
+        .time {
+            flex: 0 0 100px;
+            font-weight: bold;
+        }
+        .details {
+            flex-grow: 1;
+        }
+        .details h3 {
+            margin: 0 0 5px 0;
+        }
+        .details p {
+            margin: 0;
+        }
+        .speakers, .categories {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Tech Talks Today</h1>
+        <div class="search-container">
+            <input type="text" id="search" placeholder="Search by category (e.g., AI, Cloud)...">
+        </div>
+        <div id="schedule" class="schedule"></div>
+    </div>
+
+    <script>
+        const talks = [
+            {
+                title: "The Future of Artificial Intelligence",
+                speakers: ["Alex Doe"],
+                categories: ["AI", "Machine Learning"],
+                duration: 60,
+                description: "A deep dive into the latest advancements in AI and what to expect in the coming years."
+            },
+            {
+                title: "Building Scalable Cloud Applications",
+                speakers: ["Jane Smith", "John Appleseed"],
+                categories: ["Cloud", "DevOps"],
+                duration: 60,
+                description: "Learn how to design and build applications that can handle millions of users on the cloud."
+            },
+            {
+                title: "Mastering Modern JavaScript",
+                speakers: ["Sam Wilson"],
+                categories: ["JavaScript", "Web Development"],
+                duration: 60,
+                description: "An overview of the latest features in JavaScript and how to use them to write better code."
+            },
+            {
+                title: "Cybersecurity in a Connected World",
+                speakers: ["Chris Evans"],
+                categories: ["Security", "Cybersecurity"],
+                duration: 60,
+                description: "Understand the current cybersecurity landscape and learn how to protect your applications."
+            },
+            {
+                title: "The Power of Quantum Computing",
+                speakers: ["Natasha Romanoff"],
+                categories: ["Quantum Computing", "AI"],
+                duration: 60,
+                description: "An introduction to quantum computing and its potential to revolutionize technology."
+            },
+            {
+                title: "Frontend Frameworks in 2026",
+                speakers: ["Peter Parker", "Tony Stark"],
+                categories: ["Web Development", "JavaScript"],
+                duration: 60,
+                description: "A comparative analysis of the most popular frontend frameworks and what's next for them."
+            }
+        ];
+
+        const scheduleContainer = document.getElementById('schedule');
+        const searchInput = document.getElementById('search');
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+
+        function renderSchedule(filter = '') {
+            scheduleContainer.innerHTML = '';
+            let currentTime = new Date();
+            currentTime.setHours(10, 0, 0, 0);
+
+            const filteredTalks = talks.filter(talk => 
+                talk.categories.some(category => category.toLowerCase().includes(filter.toLowerCase()))
+            );
+
+            filteredTalks.forEach((talk, index) => {
+                if (index === 3) {
+                    // Lunch Break
+                    const breakEndTime = new Date(currentTime.getTime() + 60 * 60000);
+                    scheduleContainer.innerHTML += `
+                        <div class="schedule-item break">
+                            <div class="time">${formatTime(currentTime)} - ${formatTime(breakEndTime)}</div>
+                            <div class="details">
+                                <h3>Lunch Break</h3>
+                            </div>
+                        </div>
+                    `;
+                    currentTime = new Date(breakEndTime.getTime() + 10 * 60000); // 10 min transition
+                }
+
+                const endTime = new Date(currentTime.getTime() + talk.duration * 60000);
+                
+                const talkElement = document.createElement('div');
+                talkElement.className = 'schedule-item';
+                talkElement.innerHTML = `
+                    <div class="time">${formatTime(currentTime)} - ${formatTime(endTime)}</div>
+                    <div class="details">
+                        <h3>${talk.title}</h3>
+                        <p>${talk.description}</p>
+                        <div class="speakers"><strong>Speakers:</strong> ${talk.speakers.join(', ')}</div>
+                        <div class="categories"><strong>Categories:</strong> ${talk.categories.join(', ')}</div>
+                    </div>
+                `;
+                scheduleContainer.appendChild(talkElement);
+
+                currentTime = new Date(endTime.getTime() + 10 * 60000); // 10 min transition
+            });
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            renderSchedule(e.target.value);
+        });
+
+        // Initial render
+        renderSchedule();
+    </script>
+
+</body>
+</html>
